@@ -109,6 +109,127 @@ const RESOURCE_DEFINITIONS = {
       offsetY: 40,
     }
   },
+
+  // ============================================
+  // 属性バフアイテム（デバッグ用）
+  // ============================================
+  element_fire: {
+    id: "element_fire",
+    name: "Fire Essence",
+    description: "[DEBUG] Imbue attacks with fire element.",
+    maxStack: 99,
+    weight: 0,
+    actionConfig: {
+      controllerType: "elementBuff",
+      elementId: "fire",
+      duration: 30000,
+      consumeAmount: 0,  // デバッグ用：消費しない
+    }
+  },
+  element_water: {
+    id: "element_water",
+    name: "Water Essence",
+    description: "[DEBUG] Imbue attacks with water element.",
+    maxStack: 99,
+    weight: 0,
+    actionConfig: {
+      controllerType: "elementBuff",
+      elementId: "water",
+      duration: 30000,
+      consumeAmount: 0,
+    }
+  },
+  element_electric: {
+    id: "element_electric",
+    name: "Electric Essence",
+    description: "[DEBUG] Imbue attacks with electric element.",
+    maxStack: 99,
+    weight: 0,
+    actionConfig: {
+      controllerType: "elementBuff",
+      elementId: "electric",
+      duration: 30000,
+      consumeAmount: 0,
+    }
+  },
+  element_cold: {
+    id: "element_cold",
+    name: "Cold Essence",
+    description: "[DEBUG] Imbue attacks with cold element.",
+    maxStack: 99,
+    weight: 0,
+    actionConfig: {
+      controllerType: "elementBuff",
+      elementId: "cold",
+      duration: 30000,
+      consumeAmount: 0,
+    }
+  },
+  element_oil: {
+    id: "element_oil",
+    name: "Oil Essence",
+    description: "[DEBUG] Imbue attacks with oil element.",
+    maxStack: 99,
+    weight: 0,
+    actionConfig: {
+      controllerType: "elementBuff",
+      elementId: "oil",
+      duration: 30000,
+      consumeAmount: 0,
+    }
+  },
+  element_metal: {
+    id: "element_metal",
+    name: "Metal Essence",
+    description: "[DEBUG] Imbue attacks with metal element.",
+    maxStack: 99,
+    weight: 0,
+    actionConfig: {
+      controllerType: "elementBuff",
+      elementId: "metal",
+      duration: 30000,
+      consumeAmount: 0,
+    }
+  },
+  element_wood: {
+    id: "element_wood",
+    name: "Wood Essence",
+    description: "[DEBUG] Imbue attacks with wood element.",
+    maxStack: 99,
+    weight: 0,
+    actionConfig: {
+      controllerType: "elementBuff",
+      elementId: "wood",
+      duration: 30000,
+      consumeAmount: 0,
+    }
+  },
+  element_rock: {
+    id: "element_rock",
+    name: "Rock Essence",
+    description: "[DEBUG] Imbue attacks with rock element.",
+    maxStack: 99,
+    weight: 0,
+    actionConfig: {
+      controllerType: "elementBuff",
+      elementId: "rock",
+      duration: 30000,
+      consumeAmount: 0,
+    }
+  },
+  element_wind: {
+    id: "element_wind",
+    name: "Wind Essence",
+    description: "[DEBUG] Imbue attacks with wind element.",
+    maxStack: 99,
+    weight: 0,
+    actionConfig: {
+      controllerType: "elementBuff",
+      elementId: "wind",
+      duration: 30000,
+      consumeAmount: 0,
+    }
+  },
 };
 
 const QUICK_CRAFT_RECIPES = [

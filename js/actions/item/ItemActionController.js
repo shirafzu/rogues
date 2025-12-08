@@ -14,24 +14,34 @@ class ItemActionController extends BaseActionController {
     // canExecute()をオーバーライドしてインベントリチェックを追加
     canExecute() {
         // 基本チェック（スプライト有効性とクールダウン）
-        if (!super.canExecute()) return false;
+        if (!super.canExecute()) {
+            console.log("[ItemActionController] canExecute: base check failed");
+            return false;
+        }
 
         // インベントリチェック
         const inventory = this.character.scene.inventory;
-        if (!inventory) return false;
+        if (!inventory) {
+            console.log("[ItemActionController] canExecute: no inventory");
+            return false;
+        }
 
         if (this.config.itemId) {
             const amount = inventory.getResourceAmount(this.config.itemId);
+            console.log(`[ItemActionController] canExecute: itemId=${this.config.itemId}, amount=${amount}, need=${this.config.consumeAmount}`);
             if (amount < this.config.consumeAmount) {
-                console.log("Not enough items");
+                console.log("[ItemActionController] canExecute: not enough items");
                 return false;
             }
+        } else {
+            console.log("[ItemActionController] canExecute: no itemId in config");
         }
 
         return true;
     }
 
     requestUse(pointer) {
+        console.log("[ItemActionController] requestUse called, config:", this.config);
         if (!this.canExecute()) return false;
 
         if (this.performAction(pointer)) {
