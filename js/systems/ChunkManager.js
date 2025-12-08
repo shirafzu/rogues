@@ -732,6 +732,41 @@ class ChunkManager {
             obj.setData('kind', 'terrain');
             obj.setData('type', def.type);
             obj.setData('id', objId);
+
+            // Element System: マテリアル属性を設定
+            if (def.material) {
+                obj.setData('material', def.material);
+            }
+            // 視覚効果のリセット用に元の色を保存
+            obj.setData('baseColor', def.color);
+
+            // 初期エレメントを適用（例: 焚き火に火属性）
+            if (def.autoIgnite && this.scene.elementSystem) {
+                // 少し遅延して適用（シーン初期化完了後）
+                this.scene.time.delayedCall(100, () => {
+                    if (obj.active && this.scene.elementSystem) {
+                        this.scene.elementSystem.applyElement(obj, 'fire', {
+                            duration: -1,  // 永続
+                            intensity: 1.0
+                        });
+                    }
+                });
+            }
+
+            // 追加エレメントを適用（例: クリスタルに冷気属性）
+            if (def.elements && def.elements.length > 0 && this.scene.elementSystem) {
+                this.scene.time.delayedCall(100, () => {
+                    if (obj.active && this.scene.elementSystem) {
+                        def.elements.forEach(elementId => {
+                            this.scene.elementSystem.applyElement(obj, elementId, {
+                                duration: -1,  // 永続
+                                intensity: 0.5
+                            });
+                        });
+                    }
+                });
+            }
+
             if (rotation !== null && obj.setRotation) {
                 obj.setRotation(rotation);
             }
@@ -817,6 +852,25 @@ class ChunkManager {
         }
         const biome = this.getBiomeAt(x, y);
         return { terrain: biome || 'land', inWater: false, flow: { x: 0, y: 0 }, speed: 0, speedMultiplier: 1 };
+    }
+
+    /**
+     * Element System用: アクティブチャンク内の全地形オブジェクトを取得
+     * @returns {Array} 地形オブジェクト(スプライト)の配列
+     */
+    getAllTerrainObjects() {
+        const objects = [];
+        for (const chunk of this.activeChunks.values()) {
+            if (chunk.objects) {
+                for (const obj of chunk.objects) {
+                    // terrainタイプのオブジェクトのみ（背景グラフィックス除外）
+                    if (obj && obj.active && obj.getData && obj.getData('kind') === 'terrain') {
+                        objects.push(obj);
+                    }
+                }
+            }
+        }
+        return objects;
     }
 }
 

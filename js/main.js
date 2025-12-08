@@ -25,7 +25,7 @@ class MainScene extends Phaser.Scene {
     this.effectManager = null;
     this.uiManager = null;
     this.inventory = null;
-    this.fireSystem = null;
+    this.elementSystem = null;
     this.combatSystem = null;
     this.interiorFog = null;
     this.environmentSystem = null;
@@ -62,16 +62,27 @@ class MainScene extends Phaser.Scene {
     SpriteFactory.register(this, this.rnd);
     // buildStaticLayoutは廃止
 
-    // 化学エンジン（火属性）
-    this.fireSystem = new FireChemicalSystem(this, {
-      fireDuration: 2000,
-      fireTickInterval: 400,
-      fireDamagePerTick: 1,
-      fireSpreadRadius: 150,
+    // 属性蓄積システム（ElementAccumulationSystem）
+    this.elementAccumulationSystem = new ElementAccumulationSystem(this, {
+      getEnemies: () => this.entityManager.getEnemies(),
+      getPlayer: () => this.playerController,
+      getTerrainObjects: () => this.worldManager?.chunkManager?.getAllTerrainObjects() || [],
+    });
+
+    // 属性システム（ElementSystem）
+    this.elementSystem = new ElementSystem(this, {
+      tickInterval: 400,
+      enabledPhases: [1, 2, 3],
+      getEnemies: () => this.entityManager.getEnemies(),
+      getCrates: () => this.spawnManager?.getCrates() || [],
+      getPlayer: () => this.playerController,
+      getTerrainObjects: () => this.worldManager?.chunkManager?.getAllTerrainObjects() || [],
+      damageEnemy: (enemy, amt) => this.combatSystem?.damageEnemySprite(enemy, amt),
+      damageCrate: (crate, amt) => this.combatSystem?.damageCrateSprite(crate, amt),
+      damagePlayer: (amt) => this.playerController?.takeDamage(amt),
       windDirX: 0,
       windDirY: 1,
-      fireDownwindMultiplier: 1.8,
-      fireUpwindMultiplier: 0.6,
+      accumulationSystem: this.elementAccumulationSystem,
     });
 
     // CombatSystemを初期化
@@ -86,8 +97,14 @@ class MainScene extends Phaser.Scene {
         }
       },
       onCrateDestroyed: (info) => this.onCrateDestroyed(info),
-      igniteHandler: (entity) => this.fireSystem?.ignite(entity),
+      igniteHandler: (entity) => this.elementSystem?.ignite(entity),
     });
+
+    // ElementSystemにCombatSystemを設定（循環参照を解決）
+    this.elementSystem.combatSystem = this.combatSystem;
+
+    // AccumulationSystemにElementSystemを設定
+    this.elementAccumulationSystem.elementSystem = this.elementSystem;
 
     // SpawnManagerを初期化
     this.spawnManager = new SpawnManager(this, {
@@ -278,15 +295,8 @@ class MainScene extends Phaser.Scene {
     this.spawnManager?.updateCrates();
     this.spawnManager?.updateBaseNodes();
 
-    // FireSystemの更新
-    if (this.fireSystem) {
-      this.fireSystem.update({
-        enemies: this.entityManager.getEnemies().map(e => e.sprite).filter(s => s && s.active),
-        crates: this.spawnManager?.getCrates() || [],
-        damageEnemy: (enemy, amt) => this.combatSystem.damageEnemySprite(enemy, amt),
-        damageCrate: (crate, amt) => this.combatSystem.damageCrateSprite(crate, amt),
-      });
-    }
+    // ElementSystemの更新（属性システム）
+    this.elementSystem?.update(delta);
 
     // ResourceManagerの更新
     this.resourceManager?.updateResourcePickups();
@@ -500,6 +510,11 @@ class MainScene extends Phaser.Scene {
     });
 
     const player = this.playerController;
+
+    // Element System: プレイヤーにマテリアル属性を設定
+    player.sprite.setData("material", "flesh");
+    player.sprite.setData("baseColor", attackOption.baseColor || movementOption.baseColor || 0x4caf50);
+
     const abilityMap = {
       tap:
         attackOption.abilityFactory?.(player) ||
@@ -671,4 +686,92 @@ window.addEventListener("load", () => {
 
   // eslint-disable-next-line no-unused-vars
   const game = new Phaser.Game(config);
+
+  // デバッグヘルパー関数をグローバルに公開
+  window.debugElementItems = function() {
+    const scene = game.scene.scenes[0];
+    if (!scene) {
+      console.error("Scene not found");
+      return;
+    }
+
+    console.log("=== Element Item Debug Test ===");
+
+    // 1. シーンの状態確認
+    console.log("1. Scene state:");
+    console.log("  - inventory:", scene.inventory ? "OK" : "MISSING");
+    console.log("  - playerController:", scene.playerController ? "OK" : "MISSING");
+    console.log("  - elementSystem:", scene.elementSystem ? "OK" : "MISSING");
+
+    if (!scene.inventory || !scene.playerController) {
+      console.error("Required systems not initialized");
+      return;
+    }
+
+    // 2. ItemActionFactoryの確認
+    console.log("\n2. ItemActionFactory registry:");
+    const types = ItemActionFactory.getRegisteredTypes();
+    console.log("  - Registered types:", types);
+    console.log("  - elementBuff registered:", types.includes("elementBuff") ? "YES" : "NO");
+
+    // 3. element_fire定義の確認
+    console.log("\n3. element_fire definition:");
+    const def = RESOURCE_DEFINITIONS["element_fire"];
+    if (def) {
+      console.log("  - Found:", def.name);
+      console.log("  - actionConfig:", def.actionConfig);
+    } else {
+      console.error("  - NOT FOUND in RESOURCE_DEFINITIONS");
+      return;
+    }
+
+    // 4. アイテムを追加
+    console.log("\n4. Adding element_fire to inventory...");
+    const added = scene.inventory.addResource("element_fire", 10);
+    console.log("  - Added:", added);
+    console.log("  - Current amount:", scene.inventory.getResourceAmount("element_fire"));
+
+    // 5. コントローラー生成テスト
+    console.log("\n5. Creating controller via ItemActionFactory...");
+    const controller = ItemActionFactory.createController(scene.playerController, "element_fire");
+    if (controller) {
+      console.log("  - Controller created:", controller.constructor.name);
+      console.log("  - Config:", controller.config);
+    } else {
+      console.error("  - Failed to create controller!");
+      return;
+    }
+
+    // 6. クイックスロット設定
+    console.log("\n6. Setting quick slot...");
+    scene.playerController.setQuickSlotItem("element_fire");
+    const itemAbility = scene.playerController.abilityMap["item"];
+    if (itemAbility) {
+      console.log("  - abilityMap['item'] set:", itemAbility.constructor.name);
+      console.log("  - Internal controller:", itemAbility.controller?.constructor.name);
+      console.log("  - Internal controller config:", itemAbility.controller?.config);
+    } else {
+      console.error("  - abilityMap['item'] NOT SET!");
+      return;
+    }
+
+    // 7. アイテム使用テスト
+    console.log("\n7. Testing item use...");
+    console.log("  - canExecute:", itemAbility.controller?.canExecute());
+    const result = scene.playerController.triggerAbility("item");
+    console.log("  - triggerAbility result:", result);
+    console.log("  - attackElementBuff after use:", scene.attackElementBuff);
+
+    console.log("\n=== Test Complete ===");
+    console.log("If attackElementBuff is set, the system works!");
+
+    return {
+      inventory: scene.inventory,
+      playerController: scene.playerController,
+      itemAbility: itemAbility,
+      attackElementBuff: scene.attackElementBuff
+    };
+  };
+
+  console.log("Debug helper loaded. Run 'debugElementItems()' in console to test element items.");
 });

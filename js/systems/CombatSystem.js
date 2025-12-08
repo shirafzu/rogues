@@ -19,6 +19,10 @@ class CombatSystem {
     const { centerX, centerY, radius } = area;
     const damage = area.damage ?? 1;
 
+    // 攻撃属性バフをチェック
+    const attackElementBuff = this.scene.attackElementBuff;
+    const attackElement = attackElementBuff?.elementId || null;
+
     const enemySprites = this.getEnemies()
       .map((enemy) => enemy && enemy.sprite)
       .filter((sprite) => sprite && sprite.active);
@@ -37,7 +41,13 @@ class CombatSystem {
           enemy.setData("knockbackUntil", this.scene.time.now + this.knockbackDuration);
         }
 
-        this.igniteEntity(enemy);
+        // 攻撃属性を適用
+        if (attackElement && this.scene.elementSystem) {
+          this.scene.elementSystem.applyElement(enemy, attackElement);
+        } else {
+          // 属性バフがない場合は従来の着火処理
+          this.igniteEntity(enemy);
+        }
       }
     });
 
@@ -47,9 +57,28 @@ class CombatSystem {
       const dy = crate.y - centerY;
       const distance = Math.hypot(dx, dy);
       if (distance <= radius) {
-        this.igniteEntity(crate);
+        // 攻撃属性を適用
+        if (attackElement && this.scene.elementSystem) {
+          this.scene.elementSystem.applyElement(crate, attackElement);
+        } else {
+          this.igniteEntity(crate);
+        }
       }
     });
+
+    // 地形オブジェクトにも属性を適用
+    if (attackElement && this.scene.elementSystem) {
+      const terrainObjects = this.scene.worldManager?.chunkManager?.getAllTerrainObjects() || [];
+      terrainObjects.forEach((obj) => {
+        if (!obj || !obj.active) return;
+        const dx = obj.x - centerX;
+        const dy = obj.y - centerY;
+        const distance = Math.hypot(dx, dy);
+        if (distance <= radius) {
+          this.scene.elementSystem.applyElement(obj, attackElement);
+        }
+      });
+    }
   }
 
   handleEnemyAttackArea(area) {

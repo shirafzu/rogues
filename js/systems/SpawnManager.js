@@ -206,6 +206,11 @@ class SpawnManager {
     enemyController.zoneId = options.zoneId || null;
     enemyController.enemyId = enemyId; // Store ID
 
+    // Element System: マテリアル属性を設定
+    const material = def.material || "flesh";  // デフォルトは肉体
+    enemyController.sprite.setData("material", material);
+    enemyController.sprite.setData("baseColor", baseColor);
+
     if (enemyController.zoneId && this.worldManager?.registerZoneObject) {
       this.worldManager.registerZoneObject(
         enemyController.zoneId,
@@ -262,6 +267,7 @@ class SpawnManager {
     crate.setData("kind", "crate");
     crate.setData("hp", 3);
     crate.setData("baseColor", color);
+    crate.setData("material", "wood");  // Element System: 木製クレート
     crate.setData(
       "dropTable",
       options.dropTable || this.getDefaultCrateDropTable()

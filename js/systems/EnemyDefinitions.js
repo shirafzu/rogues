@@ -10,6 +10,7 @@ const ENEMY_DEFINITIONS = {
         race: "beastkin",
         job: "tracker",
         baseColor: 0x795548, // Brown
+        material: "flesh",  // Element System: 肉体
         stats: {
             maxHp: 5,
             moveSpeed: 2.2,
@@ -40,6 +41,7 @@ const ENEMY_DEFINITIONS = {
         race: "beastkin",
         job: "scout",
         baseColor: 0xffcdd2, // Pinkish
+        material: "flesh",  // Element System: 肉体
         stats: {
             maxHp: 3,
             moveSpeed: 3.0, // Fast
@@ -70,6 +72,7 @@ const ENEMY_DEFINITIONS = {
         name: "Enemy",
         race: "unknown",
         baseColor: 0xf44336,
+        material: "flesh",  // Element System: 肉体（デフォルト）
         stats: {
             maxHp: 3,
             moveSpeed: 2.0,

@@ -764,9 +764,8 @@ class UIManager {
         info.textContent = `Slot ${index + 1}: ${RESOURCE_DEFINITIONS[slot.resourceId]?.name || slot.resourceId} x${slot.quantity}`;
         row.appendChild(info);
 
-        // 装備可能なアイテムかチェック
-        const equippableItems = ["health_salve", "campfire_kit", "throwing_stone", "spike_trap"];
-        if (equippableItems.includes(slot.resourceId)) {
+        // 装備可能なアイテムかチェック（ItemActionFactoryを使用）
+        if (ItemActionFactory.isUsableItem(slot.resourceId)) {
           const equipBtn = document.createElement("button");
           equipBtn.textContent = "Equip";
           Object.assign(equipBtn.style, {

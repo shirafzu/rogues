@@ -5,7 +5,7 @@
 class ObjectDefinitions {
     constructor() {
         this.definitions = {
-            // Trees
+            // Trees - 木属性（可燃性）
             tree_pine: {
                 type: 'tree',
                 shape: 'circle',
@@ -14,7 +14,8 @@ class ObjectDefinitions {
                 textureKey: 'tex_tree_canopy',
                 isStatic: true,
                 height: 100,
-                label: "Pine Tree"
+                label: "Pine Tree",
+                material: "wood"
             },
             tree_dead: {
                 type: 'tree',
@@ -24,7 +25,8 @@ class ObjectDefinitions {
                 textureKey: 'tex_tree_dead',
                 isStatic: true,
                 height: 80,
-                label: "Dead Tree"
+                label: "Dead Tree",
+                material: "wood"
             },
             tree_oak: {
                 type: 'tree',
@@ -33,7 +35,8 @@ class ObjectDefinitions {
                 color: 0x355e3b,
                 isStatic: true,
                 height: 90,
-                label: "Oak Tree"
+                label: "Oak Tree",
+                material: "wood"
             },
             tree_birch: {
                 type: 'tree',
@@ -42,7 +45,8 @@ class ObjectDefinitions {
                 color: 0x6da67a,
                 isStatic: true,
                 height: 85,
-                label: "Birch Tree"
+                label: "Birch Tree",
+                material: "wood"
             },
             tree_scorched: {
                 type: 'tree',
@@ -51,7 +55,8 @@ class ObjectDefinitions {
                 color: 0x2f1b13,
                 isStatic: true,
                 height: 80,
-                label: "Scorched Tree"
+                label: "Scorched Tree",
+                material: "wood"
             },
             tree_giant: {
                 type: 'tree',
@@ -60,9 +65,10 @@ class ObjectDefinitions {
                 color: 0x1f6b2e,
                 isStatic: true,
                 height: 130,
-                label: "Giant Tree"
+                label: "Giant Tree",
+                material: "wood"
             },
-            // Rocks
+            // Rocks - 岩属性
             rock_mossy: {
                 type: 'rock',
                 shape: 'circle',
@@ -72,7 +78,8 @@ class ObjectDefinitions {
                 isStatic: true,
                 height: 40,
                 label: "Mossy Rock",
-                cluster: { min: 1, max: 3, radius: 60 }
+                cluster: { min: 1, max: 3, radius: 60 },
+                material: "rock"
             },
             rock_boulder: {
                 type: 'rock',
@@ -82,7 +89,8 @@ class ObjectDefinitions {
                 textureKey: 'tex_rock',
                 isStatic: true,
                 height: 80,
-                label: "Boulder"
+                label: "Boulder",
+                material: "rock"
             },
             rock_long: {
                 type: 'rock',
@@ -92,7 +100,8 @@ class ObjectDefinitions {
                 color: 0x6d6d6d,
                 isStatic: true,
                 height3d: 80,
-                label: "Long Rock"
+                label: "Long Rock",
+                material: "rock"
             },
             rock_slab: {
                 type: 'rock',
@@ -102,7 +111,8 @@ class ObjectDefinitions {
                 color: 0x8d8d8d,
                 isStatic: true,
                 height3d: 60,
-                label: "Stone Slab"
+                label: "Stone Slab",
+                material: "rock"
             },
             rock_spike: {
                 type: 'rock',
@@ -112,7 +122,8 @@ class ObjectDefinitions {
                 isStatic: true,
                 height: 90,
                 label: "Spiked Rock",
-                cluster: { min: 2, max: 5, radius: 80 }
+                cluster: { min: 2, max: 5, radius: 80 },
+                material: "rock"
             },
             rock_obsidian: {
                 type: 'rock',
@@ -122,9 +133,10 @@ class ObjectDefinitions {
                 isStatic: true,
                 height: 90,
                 label: "Obsidian Shard",
-                cluster: { min: 2, max: 4, radius: 70 }
+                cluster: { min: 2, max: 4, radius: 70 },
+                material: "rock"
             },
-            // Ruins
+            // Ruins - 岩属性（石造物）
             ruin_pillar: {
                 type: 'ruin',
                 shape: 'rectangle',
@@ -134,7 +146,8 @@ class ObjectDefinitions {
                 isStatic: true,
                 height: 120,
                 label: "Stone Pillar",
-                cluster: { min: 1, max: 4, radius: 100 }
+                cluster: { min: 1, max: 4, radius: 100 },
+                material: "rock"
             },
             ruin_wall: {
                 type: 'ruin',
@@ -144,7 +157,8 @@ class ObjectDefinitions {
                 color: 0x9e9e9e,
                 isStatic: true,
                 height: 80,
-                label: "Ruined Wall"
+                label: "Ruined Wall",
+                material: "rock"
             },
             ruin_arch: {
                 type: 'ruin',
@@ -154,7 +168,8 @@ class ObjectDefinitions {
                 color: 0xa7a7a7,
                 isStatic: true,
                 height: 110,
-                label: "Broken Arch"
+                label: "Broken Arch",
+                material: "rock"
             },
             ruin_statue: {
                 type: 'ruin',
@@ -164,7 +179,8 @@ class ObjectDefinitions {
                 color: 0x9c9c9c,
                 isStatic: true,
                 height: 140,
-                label: "Stone Statue"
+                label: "Stone Statue",
+                material: "rock"
             },
             rune_stone: {
                 type: 'ruin',
@@ -174,9 +190,10 @@ class ObjectDefinitions {
                 color: 0x4b4a5b,
                 isStatic: true,
                 height: 120,
-                label: "Rune Stone"
+                label: "Rune Stone",
+                material: "rock"
             },
-            // Props
+            // Props - 各種属性
             barrel: {
                 type: 'prop',
                 shape: 'circle',
@@ -187,7 +204,8 @@ class ObjectDefinitions {
                 friction: 0.5,
                 height: 30,
                 label: "Barrel",
-                cluster: { min: 2, max: 6, radius: 40 }
+                cluster: { min: 2, max: 6, radius: 40 },
+                material: "wood"
             },
             crate_fantasy: {
                 type: 'prop',
@@ -201,7 +219,8 @@ class ObjectDefinitions {
                 density: 0.02,
                 height: 25,
                 label: "Supply Crate",
-                cluster: { min: 1, max: 3, radius: 50 }
+                cluster: { min: 1, max: 3, radius: 50 },
+                material: "wood"
             },
             campfire: {
                 type: 'prop',
@@ -211,7 +230,9 @@ class ObjectDefinitions {
                 isStatic: true,
                 isSensor: true,
                 height: 10,
-                label: "Campfire"
+                label: "Campfire",
+                material: "fire",
+                autoIgnite: true
             },
             scout_tent: {
                 type: 'prop',
@@ -223,7 +244,8 @@ class ObjectDefinitions {
                 strokeWidth: 2,
                 isStatic: true,
                 height: 60,
-                label: "Scout Tent"
+                label: "Scout Tent",
+                material: "wood"
             },
             supply_cart: {
                 type: 'prop',
@@ -235,7 +257,8 @@ class ObjectDefinitions {
                 strokeWidth: 3,
                 isStatic: true,
                 height: 70,
-                label: "Supply Cart"
+                label: "Supply Cart",
+                material: "wood"
             },
             camp_banner: {
                 type: 'prop',
@@ -247,7 +270,8 @@ class ObjectDefinitions {
                 strokeWidth: 3,
                 isStatic: true,
                 height: 140,
-                label: "Camp Banner"
+                label: "Camp Banner",
+                material: "wood"
             },
             wooden_totem: {
                 type: 'prop',
@@ -257,7 +281,8 @@ class ObjectDefinitions {
                 color: 0x6d4c41,
                 isStatic: true,
                 height: 120,
-                label: "Wooden Totem"
+                label: "Wooden Totem",
+                material: "wood"
             },
             bone_pile: {
                 type: 'prop',
@@ -267,7 +292,8 @@ class ObjectDefinitions {
                 isStatic: true,
                 height: 15,
                 label: "Bone Pile",
-                cluster: { min: 2, max: 5, radius: 60 }
+                cluster: { min: 2, max: 5, radius: 60 },
+                material: "bone"
             },
             barricade_spike: {
                 type: 'prop',
@@ -277,7 +303,8 @@ class ObjectDefinitions {
                 color: 0x4e342e,
                 isStatic: true,
                 height: 70,
-                label: "Spiked Barricade"
+                label: "Spiked Barricade",
+                material: "wood"
             },
             ground_lantern: {
                 type: 'prop',
@@ -287,7 +314,8 @@ class ObjectDefinitions {
                 isStatic: true,
                 isSensor: true,
                 height: 20,
-                label: "Lantern"
+                label: "Lantern",
+                material: "metal"
             },
             crate_arcane: {
                 type: 'prop',
@@ -301,9 +329,10 @@ class ObjectDefinitions {
                 density: 0.02,
                 height: 25,
                 label: "Arcane Crate",
-                cluster: { min: 1, max: 2, radius: 40 }
+                cluster: { min: 1, max: 2, radius: 40 },
+                material: "wood"
             },
-            // Vegetation
+            // Vegetation - 植生属性（可燃性）
             bush: {
                 type: 'vegetation',
                 shape: 'circle',
@@ -314,7 +343,8 @@ class ObjectDefinitions {
                 isSensor: true,
                 height: 15,
                 label: "Bush",
-                cluster: { min: 3, max: 8, radius: 100 }
+                cluster: { min: 3, max: 8, radius: 100 },
+                material: "vegetation"
             },
             shrub: {
                 type: 'vegetation',
@@ -325,7 +355,8 @@ class ObjectDefinitions {
                 isSensor: true,
                 height: 12,
                 label: "Shrub",
-                cluster: { min: 4, max: 10, radius: 90 }
+                cluster: { min: 4, max: 10, radius: 90 },
+                material: "vegetation"
             },
             grass_patch: {
                 type: 'vegetation',
@@ -336,7 +367,8 @@ class ObjectDefinitions {
                 isSensor: true,
                 height: 8,
                 label: "Grass Patch",
-                cluster: { min: 5, max: 12, radius: 120 }
+                cluster: { min: 5, max: 12, radius: 120 },
+                material: "vegetation"
             },
             mushroom_small: {
                 type: 'vegetation',
@@ -347,7 +379,8 @@ class ObjectDefinitions {
                 isSensor: true,
                 height: 10,
                 label: "Mushroom",
-                cluster: { min: 4, max: 10, radius: 80 }
+                cluster: { min: 4, max: 10, radius: 80 },
+                material: "vegetation"
             },
             mushroom_giant: {
                 type: 'vegetation',
@@ -358,7 +391,8 @@ class ObjectDefinitions {
                 isSensor: true,
                 height: 30,
                 label: "Giant Mushroom",
-                cluster: { min: 2, max: 4, radius: 90 }
+                cluster: { min: 2, max: 4, radius: 90 },
+                material: "vegetation"
             },
             flower_field: {
                 type: 'vegetation',
@@ -369,7 +403,8 @@ class ObjectDefinitions {
                 isSensor: true,
                 height: 8,
                 label: "Wildflowers",
-                cluster: { min: 3, max: 7, radius: 100 }
+                cluster: { min: 3, max: 7, radius: 100 },
+                material: "vegetation"
             },
             log_fallen: {
                 type: 'vegetation',
@@ -379,7 +414,8 @@ class ObjectDefinitions {
                 color: 0x5d4037,
                 isStatic: true,
                 height: 30,
-                label: "Fallen Log"
+                label: "Fallen Log",
+                material: "wood"
             },
             tree_stump: {
                 type: 'vegetation',
@@ -388,7 +424,8 @@ class ObjectDefinitions {
                 color: 0x6d4c41,
                 isStatic: true,
                 height: 20,
-                label: "Tree Stump"
+                label: "Tree Stump",
+                material: "wood"
             },
             bramble: {
                 type: 'vegetation',
@@ -399,9 +436,10 @@ class ObjectDefinitions {
                 isSensor: true,
                 height: 14,
                 label: "Bramble",
-                cluster: { min: 3, max: 6, radius: 80 }
+                cluster: { min: 3, max: 6, radius: 80 },
+                material: "vegetation"
             },
-            // Crystals / Arcane
+            // Crystals / Arcane - ガラス/岩属性（脆い結晶）
             crystal_blue: {
                 type: 'arcane',
                 shape: 'rectangle',
@@ -413,7 +451,9 @@ class ObjectDefinitions {
                 isStatic: true,
                 height: 120,
                 label: "Blue Crystal",
-                cluster: { min: 2, max: 4, radius: 70 }
+                cluster: { min: 2, max: 4, radius: 70 },
+                material: "glass",
+                elements: ["cold"]
             },
             crystal_red: {
                 type: 'arcane',
@@ -426,7 +466,9 @@ class ObjectDefinitions {
                 isStatic: true,
                 height: 120,
                 label: "Red Crystal",
-                cluster: { min: 2, max: 4, radius: 70 }
+                cluster: { min: 2, max: 4, radius: 70 },
+                material: "glass",
+                elements: ["fire"]
             },
             crystal_purple: {
                 type: 'arcane',
@@ -439,7 +481,9 @@ class ObjectDefinitions {
                 isStatic: true,
                 height: 130,
                 label: "Amethyst Crystal",
-                cluster: { min: 2, max: 4, radius: 70 }
+                cluster: { min: 2, max: 4, radius: 70 },
+                material: "glass",
+                elements: ["electric"]
             },
             obelisk_dark: {
                 type: 'arcane',
@@ -451,7 +495,9 @@ class ObjectDefinitions {
                 strokeWidth: 4,
                 isStatic: true,
                 height: 200,
-                label: "Dark Obelisk"
+                label: "Dark Obelisk",
+                material: "rock",
+                elements: ["darkness"]
             },
             arcane_beacon: {
                 type: 'arcane',
@@ -461,7 +507,9 @@ class ObjectDefinitions {
                 isStatic: true,
                 isSensor: true,
                 height: 30,
-                label: "Arcane Beacon"
+                label: "Arcane Beacon",
+                material: "metal",
+                elements: ["light"]
             }
         };
 
