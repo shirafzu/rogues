@@ -106,11 +106,26 @@
   <script src="js/systems/NavigationManager.js"></script>
   <script src="js/systems/WorldManager.js"></script>
   <!-- Element System (属性システム) -->
-  <script src="js/systems/MaterialResistance.js"></script>
-  <script src="js/systems/ElementDefinitions.js"></script>
-  <script src="js/systems/ElementInteractions.js"></script>
-  <script src="js/systems/ElementAccumulationSystem.js"></script>
-  <script src="js/systems/ElementSystem.js"></script>
+  <!-- Core -->
+  <script src="js/systems/elements/core/MaterialResistance.js"></script>
+  <script src="js/systems/elements/core/ElementAccumulationSystem.js"></script>
+  <script src="js/systems/elements/core/ElementSystem.js"></script>
+  <!-- Definitions (蓄積属性) -->
+  <script src="js/systems/elements/definitions/fire.js"></script>
+  <script src="js/systems/elements/definitions/water.js"></script>
+  <script src="js/systems/elements/definitions/electric.js"></script>
+  <script src="js/systems/elements/definitions/cold.js"></script>
+  <script src="js/systems/elements/definitions/oil.js"></script>
+  <script src="js/systems/elements/definitions/acid.js"></script>
+  <script src="js/systems/elements/definitions/poison.js"></script>
+  <script src="js/systems/elements/definitions/magnetism.js"></script>
+  <script src="js/systems/elements/definitions/time.js"></script>
+  <!-- Definitions (非蓄積属性) -->
+  <script src="js/systems/elements/definitions/other.js"></script>
+  <!-- Definitions Index (集約) -->
+  <script src="js/systems/elements/definitions/index.js"></script>
+  <!-- Interactions -->
+  <script src="js/systems/elements/interactions/ElementInteractions.js"></script>
   <script src="js/systems/CombatSystem.js"></script>
   <script src="js/systems/SpawnManager.js"></script>
   <script src="js/systems/ResourceManager.js"></script>
