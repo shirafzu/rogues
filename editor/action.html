@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+  <meta charset="utf-8" />
+  <title>ROGUES Action Editor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #2a2a3e;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #e0e0e0;
+    }
+
+    #editor-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Menu Bar */
+    #menu-bar {
+      background: #1e1e2e;
+      border-bottom: 1px solid #444;
+      display: flex;
+      align-items: center;
+      padding: 5px 10px;
+      height: 40px;
+    }
+
+    .menu-item {
+      padding: 5px 15px;
+      cursor: pointer;
+      border-radius: 3px;
+      font-size: 14px;
+    }
+
+    .menu-item:hover {
+      background: #3a3a4e;
+    }
+
+    .menu-separator {
+      flex-grow: 1;
+    }
+
+    .menu-button {
+      padding: 5px 15px;
+      background: #0f3460;
+      border: none;
+      border-radius: 3px;
+      color: white;
+      cursor: pointer;
+      font-size: 13px;
+      margin-left: 5px;
+    }
+
+    .menu-button:hover {
+      background: #16527a;
+    }
+
+    .menu-button.primary {
+      background: #e94560;
+    }
+
+    .menu-button.primary:hover {
+      background: #ff5575;
+    }
+
+    /* Main Content Area */
+    #main-content {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 60px 1fr 320px;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Tool Bar (Left) */
+    #tool-bar {
+      grid-column: 1;
+      background: #1e1e2e;
+      border-right: 1px solid #444;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 5px;
+      gap: 5px;
+    }
+
+    .tool-button {
+      width: 50px;
+      height: 50px;
+      background: #2a2a3e;
+      border: 2px solid transparent;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      transition: all 0.2s;
+    }
+
+    .tool-button:hover {
+      background: #3a3a4e;
+      border-color: #555;
+    }
+
+    .tool-button.active {
+      background: #0f3460;
+      border-color: #e94560;
+    }
+
+    .tool-button[data-tooltip]:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      left: 65px;
+      background: #1e1e2e;
+      padding: 5px 10px;
+      border-radius: 3px;
+      font-size: 12px;
+      white-space: nowrap;
+      z-index: 1000;
+    }
+
+    /* Viewport (Center) */
+    #viewport-container {
+      grid-column: 2;
+      position: relative;
+      background: #16213e;
+      overflow: hidden;
+    }
+
+    #editor-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #viewport-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      color: #fff;
+      font-size: 12px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 8px;
+      border-radius: 5px;
+      font-family: monospace;
+      pointer-events: none;
+    }
+
+    /* Properties Panel (Right) */
+    #properties-panel {
+      grid-column: 3;
+      background: #1e1e2e;
+      border-left: 1px solid #444;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    #properties-content {
+      padding: 15px;
+    }
+
+    .property-section {
+      margin-bottom: 20px;
+    }
+
+    .property-section-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #e94560;
+      margin-bottom: 10px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #444;
+    }
+
+    .property-row {
+      margin-bottom: 12px;
+    }
+
+    .property-label {
+      font-size: 12px;
+      color: #aaa;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .property-input {
+      width: 100%;
+      padding: 6px 8px;
+      background: #2a2a3e;
+      border: 1px solid #444;
+      border-radius: 3px;
+      color: #e0e0e0;
+      font-size: 13px;
+    }
+
+    .property-input:focus {
+      outline: none;
+      border-color: #e94560;
+    }
+
+    .property-slider {
+      width: 100%;
+    }
+
+    .property-button {
+      width: 100%;
+      padding: 8px;
+      background: #0f3460;
+      border: none;
+      border-radius: 3px;
+      color: white;
+      cursor: pointer;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    .property-button:hover {
+      background: #16527a;
+    }
+
+    .property-button.danger {
+      background: #8b3a3a;
+    }
+
+    .property-button.danger:hover {
+      background: #a64444;
+    }
+
+    /* Timeline Panel (Bottom) */
+    #timeline-panel {
+      background: #1e1e2e;
+      border-top: 1px solid #444;
+      height: 200px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #timeline-header {
+      padding: 10px 15px;
+      border-bottom: 1px solid #444;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    #timeline-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #e94560;
+    }
+
+    #timeline-controls {
+      display: flex;
+      gap: 5px;
+    }
+
+    .timeline-button {
+      padding: 5px 10px;
+      background: #2a2a3e;
+      border: 1px solid #444;
+      border-radius: 3px;
+      color: #e0e0e0;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .timeline-button:hover {
+      background: #3a3a4e;
+    }
+
+    .timeline-button.primary {
+      background: #0f3460;
+      border-color: #0f3460;
+    }
+
+    .timeline-button.primary:hover {
+      background: #16527a;
+    }
+
+    #timeline-content {
+      flex: 1;
+      position: relative;
+      overflow-x: auto;
+      overflow-y: hidden;
+      background: #16213e;
+    }
+
+    #timeline-blocks {
+      display: flex;
+      align-items: center;
+      padding: 20px;
+      min-height: 100%;
+      gap: 5px;
+    }
+
+    #timeline-playhead {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 2px;
+      height: 100%;
+      background: #ff0000;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .timeline-action-block {
+      display: inline-block;
+      min-width: 80px;
+      height: 80px;
+      background: linear-gradient(to right, #FFA500 0%, #FF4444 33%, #4444FF 66%);
+      border: 2px solid #333;
+      border-radius: 5px;
+      padding: 5px;
+      cursor: pointer;
+      position: relative;
+      font-size: 11px;
+      color: white;
+      text-shadow: 1px 1px 2px black;
+    }
+
+    .timeline-action-block:hover {
+      border-color: #555;
+    }
+
+    .timeline-action-block.selected {
+      border-color: #00ffff;
+      border-width: 3px;
+    }
+
+    .timeline-delay-block {
+      display: inline-block;
+      min-width: 30px;
+      height: 80px;
+      background: #888888;
+      border: 1px solid #555;
+      border-radius: 3px;
+      padding: 5px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 10px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .timeline-delay-block:hover {
+      background: #999999;
+    }
+
+    .timeline-add-button {
+      width: 80px;
+      height: 80px;
+      background: #2a2a3e;
+      border: 2px dashed #666;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      color: #666;
+    }
+
+    .timeline-add-button:hover {
+      background: #3a3a4e;
+      border-color: #888;
+      color: #888;
+    }
+
+    /* Status Bar */
+    #status-bar {
+      background: #1e1e2e;
+      border-top: 1px solid #444;
+      padding: 5px 15px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      height: 30px;
+    }
+
+    #status-bar span {
+      color: #aaa;
+    }
+
+    #status-bar .status-item {
+      display: flex;
+      gap: 5px;
+    }
+
+    /* Loading Screen */
+    #loading-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      z-index: 1000;
+    }
+
+    #loading-screen h1 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      color: #e94560;
+    }
+
+    #loading-bar-container {
+      width: 300px;
+      height: 10px;
+      background: #16213e;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    #loading-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #e94560, #0f3460);
+      transition: width 0.3s ease;
+    }
+
+    #loading-text {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #aaa;
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #2a2a3e;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #444;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+
+    /* Hide properties panel content when nothing selected */
+    #properties-content.empty::before {
+      content: 'No selection';
+      color: #666;
+      font-size: 14px;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="editor-container">
+    <!-- Menu Bar -->
+    <div id="menu-bar">
+      <div class="menu-item" data-menu="file">File</div>
+      <div class="menu-item" data-menu="edit">Edit</div>
+      <div class="menu-item" data-menu="view">View</div>
+      <div class="menu-item" data-menu="playback">Playback</div>
+
+      <div class="menu-separator"></div>
+
+      <button class="menu-button" id="btn-save">Save</button>
+      <button class="menu-button primary" id="btn-test">Test</button>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content">
+      <!-- Tool Bar -->
+      <div id="tool-bar">
+        <div class="tool-button active" data-tool="select" data-tooltip="Select/Edit (V)">
+          <span>☝️</span>
+        </div>
+        <div class="tool-button" data-tool="add-action" data-tooltip="Add Action (A)">
+          <span>➕</span>
+        </div>
+        <div class="tool-button" data-tool="test" data-tooltip="Test Mode (T)">
+          <span>🎯</span>
+        </div>
+        <div class="tool-button" data-tool="character" data-tooltip="Character (C)">
+          <span>👤</span>
+        </div>
+        <div class="tool-button" data-tool="library" data-tooltip="Library (L)">
+          <span>📋</span>
+        </div>
+        <div class="tool-button" data-tool="multiplier" data-tooltip="Multiplier (M)">
+          <span>⚙️</span>
+        </div>
+      </div>
+
+      <!-- Viewport -->
+      <div id="viewport-container">
+        <canvas id="editor-canvas"></canvas>
+
+        <div id="viewport-overlay">
+          <div>FPS: <span id="fps">0</span></div>
+          <div>Tool: <span id="current-tool">Select/Edit</span></div>
+          <div>Phase: <span id="current-phase">Idle</span></div>
+        </div>
+      </div>
+
+      <!-- Properties Panel -->
+      <div id="properties-panel">
+        <div id="properties-content" class="empty">
+          <!-- Dynamic content will be inserted here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline Panel -->
+    <div id="timeline-panel">
+      <div id="timeline-header">
+        <div id="timeline-title">Action Sequence Timeline</div>
+        <div id="timeline-controls">
+          <button class="timeline-button primary" id="btn-play">▶ Play</button>
+          <button class="timeline-button" id="btn-pause">⏸ Pause</button>
+          <button class="timeline-button" id="btn-stop">⏹ Stop</button>
+          <button class="timeline-button" id="btn-loop">🔁 Loop</button>
+        </div>
+      </div>
+      <div id="timeline-content">
+        <div id="timeline-playhead"></div>
+        <div id="timeline-blocks">
+          <!-- Timeline blocks will be inserted here -->
+          <div class="timeline-add-button" id="btn-add-action" title="Add Action">+</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div id="status-bar">
+      <span id="status-message">Ready</span>
+      <div class="menu-separator"></div>
+      <div class="status-item">
+        <span>Skill:</span>
+        <span id="skill-name">New Skill</span>
+      </div>
+      <div class="status-item">
+        <span>Actions:</span>
+        <span id="action-count">0</span>
+      </div>
+      <div class="status-item">
+        <span>Duration:</span>
+        <span id="total-duration">0ms</span>
+      </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+      <h1>Action Editor</h1>
+      <div id="loading-bar-container">
+        <div id="loading-bar"></div>
+      </div>
+      <div id="loading-text">Loading...</div>
+    </div>
+  </div>
+
+  <!-- Import Map for ES Modules -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <!-- Main Editor Entry Point -->
+  <script type="module">
+    import { ActionEditorMain } from '../src/editor/action/ActionEditorMain.js';
+
+    // Initialize editor when DOM is ready
+    window.addEventListener('DOMContentLoaded', () => {
+      const editor = new ActionEditorMain();
+      window.actionEditor = editor; // For debugging
+    });
+  </script>
+</body>
+
+</html>
