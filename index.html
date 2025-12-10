@@ -3,123 +3,145 @@
 
 <head>
   <meta charset="utf-8" />
-  <title>ROGUES Prototype</title>
+  <title>ROGUES - Three.js Edition</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <style>
-    html,
-    body {
+    * {
       margin: 0;
       padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
       width: 100%;
       height: 100%;
-      background: #000;
+      background: #1a1a2e;
       touch-action: none;
-      /* スクロールやダブルタップズームを防ぐ */
       overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
     #game-container {
       width: 100%;
       height: 100%;
+      position: relative;
+    }
+
+    #game-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* UI Overlay */
+    #ui-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    #ui-overlay > * {
+      pointer-events: auto;
+    }
+
+    /* Debug Info */
+    #debug-info {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      color: #fff;
+      font-size: 12px;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 10px;
+      border-radius: 5px;
+      font-family: monospace;
+    }
+
+    /* Loading Screen */
+    #loading-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      z-index: 1000;
+    }
+
+    #loading-screen h1 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      color: #e94560;
+    }
+
+    #loading-bar-container {
+      width: 300px;
+      height: 10px;
+      background: #16213e;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    #loading-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #e94560, #0f3460);
+      transition: width 0.3s ease;
+    }
+
+    #loading-text {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #aaa;
     }
   </style>
 </head>
 
 <body>
-  <div id="game-container"></div>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
 
-  <!-- Phaser を CDN から読み込み -->
-  <script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.js"></script>
+    <!-- UI Overlay -->
+    <div id="ui-overlay">
+      <div id="debug-info">
+        <div>FPS: <span id="fps">0</span></div>
+        <div>Position: <span id="position">0, 0, 0</span></div>
+        <div>Entities: <span id="entity-count">0</span></div>
+      </div>
+    </div>
 
-  <!-- Utilities & Core (リファクタリング: 共通ロジック) -->
-  <script src="js/utils/ValidationUtils.js"></script>
-  <script src="js/utils/DirectionUtils.js"></script>
-  <script src="js/core/BaseActionController.js"></script>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+      <h1>ROGUES</h1>
+      <div id="loading-bar-container">
+        <div id="loading-bar"></div>
+      </div>
+      <div id="loading-text">Initializing...</div>
+    </div>
+  </div>
 
-  <!-- Effects (リファクタリング: 再利用可能なエフェクトシステム) -->
-  <script src="js/effects/BaseEffect.js"></script>
-  <script src="js/effects/HealEffect.js"></script>
-  <script src="js/effects/SpawnEffect.js"></script>
-  <script src="js/effects/ProjectileEffect.js"></script>
+  <!-- Import Map for ES Modules -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
 
-  <!-- Character Controllers -->
-  <!-- Movement Controllers -->
-  <script src="js/actions/movement/MovementController.js"></script>
-  <script src="js/actions/movement/BasicMovementController.js"></script>
-  <script src="js/actions/movement/AcceleratingMovementController.js"></script>
-  <script src="js/actions/movement/HoppingMovementController.js"></script>
-  <script src="js/actions/movement/SeekMovementController.js"></script>
-
-  <!-- Dodge Controllers -->
-  <script src="js/actions/dodge/DodgeController.js"></script>
-  <script src="js/actions/dodge/DashDodgeController.js"></script>
-  <script src="js/actions/dodge/AcceleratingDodgeController.js"></script>
-  <script src="js/actions/dodge/ChainImpactDodgeController.js"></script>
-  <script src="js/actions/dodge/HookGrappleDodgeController.js"></script>
-  <script src="js/actions/dodge/BlinkDodgeController.js"></script>
-
-  <!-- Attack Controllers -->
-  <script src="js/actions/attack/AttackController.js"></script>
-  <script src="js/actions/attack/MeleeAoEAttackController.js"></script>
-  <script src="js/actions/attack/AlternatingSlashAttackController.js"></script>
-  <script src="js/actions/attack/ProjectileAttackController.js"></script>
-  <script src="js/actions/attack/MultiHitAttackController.js"></script>
-  <script src="js/actions/attack/RisingSlashAttackController.js"></script>
-  <script src="js/actions/attack/LinePierceAttackController.js"></script>
-  <script src="js/actions/attack/HookSlamAttackController.js"></script>
-  <script src="js/actions/attack/HookShotAttackController.js"></script>
-
-  <!-- Long Distance Controllers -->
-  <script src="js/actions/longdistance/LongDistanceController.js"></script>
-  <script src="js/actions/longdistance/SteadyLongDistanceController.js"></script>
-  <script src="js/actions/longdistance/AcceleratingLongDistanceController.js"></script>
-  <script src="js/character/AIController.js"></script>
-  <script src="js/abilities/BaseAbility.js"></script>
-  <script src="js/abilities/AbilityWrappers.js"></script>
-  <script src="js/character/ComboManager.js"></script>
-  <script src="js/character/CharacterPresets.js"></script>
-  <script src="js/character/CharacterOptions.js"></script>
-  <script src="js/systems/RaceDefinitions.js"></script>
-  <script src="js/systems/EnemyDefinitions.js"></script>
-  <script src="js/systems/ScentManager.js"></script>
-  <script src="js/systems/SurvivalSystem.js"></script>
-  <!-- Item Action Controllers -->
-  <script src="js/actions/item/ItemActionController.js"></script>
-  <script src="js/actions/item/HealingItemController.js"></script>
-  <script src="js/actions/item/PlaceableItemController.js"></script>
-  <script src="js/actions/item/ThrowingItemController.js"></script>
-  <script src="js/actions/item/ElementBuffItemController.js"></script>
-  <script src="js/systems/EntityManager.js"></script>
-  <script src="js/systems/InventorySystem.js"></script>
-  <script src="js/systems/ItemActionFactory.js"></script>
-  <script src="js/character/CharacterController.js"></script>
-  <script src="js/character/CharacterFactory.js"></script>
-  <script src="js/systems/HouseDefinitions.js"></script>
-  <script src="js/utils/SimplexNoise.js"></script>
-  <script src="js/systems/BiomeGenerator.js"></script>
-  <script src="js/systems/ObjectDefinitions.js"></script>
-  <script src="js/systems/PrefabLibrary.js"></script>
-  <script src="js/systems/SpriteFactory.js"></script>
-  <script src="js/systems/EnvironmentSystem.js"></script>
-  <script src="js/systems/HotspotMapGenerator.js"></script>
-  <script src="js/systems/ChunkManager.js"></script>
-  <script src="js/systems/NavigationManager.js"></script>
-  <script src="js/systems/WorldManager.js"></script>
-  <!-- Element System (属性システム) -->
-  <script src="js/systems/MaterialResistance.js"></script>
-  <script src="js/systems/ElementDefinitions.js"></script>
-  <script src="js/systems/ElementInteractions.js"></script>
-  <script src="js/systems/ElementAccumulationSystem.js"></script>
-  <script src="js/systems/ElementSystem.js"></script>
-  <script src="js/systems/CombatSystem.js"></script>
-  <script src="js/systems/SpawnManager.js"></script>
-  <script src="js/systems/ResourceManager.js"></script>
-  <script src="js/systems/MinimapManager.js"></script>
-  <script src="js/systems/TerrainDebugUI.js"></script>
-  <script src="js/systems/CameraManager.js"></script>
-  <script src="js/systems/EffectManager.js"></script>
-  <script src="js/systems/UIManager.js"></script>
-  <script src="js/main.js"></script>
+  <!-- Main Entry Point -->
+  <script type="module" src="src/main.js"></script>
 </body>
 
 </html>

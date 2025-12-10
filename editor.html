@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+  <meta charset="utf-8" />
+  <title>ROGUES Map Editor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #2a2a3e;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #e0e0e0;
+    }
+
+    #editor-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Menu Bar */
+    #menu-bar {
+      background: #1e1e2e;
+      border-bottom: 1px solid #444;
+      display: flex;
+      align-items: center;
+      padding: 5px 10px;
+      height: 40px;
+    }
+
+    .menu-item {
+      padding: 5px 15px;
+      cursor: pointer;
+      border-radius: 3px;
+      font-size: 14px;
+    }
+
+    .menu-item:hover {
+      background: #3a3a4e;
+    }
+
+    .menu-separator {
+      flex-grow: 1;
+    }
+
+    .menu-button {
+      padding: 5px 15px;
+      background: #0f3460;
+      border: none;
+      border-radius: 3px;
+      color: white;
+      cursor: pointer;
+      font-size: 13px;
+      margin-left: 5px;
+    }
+
+    .menu-button:hover {
+      background: #16527a;
+    }
+
+    .menu-button.primary {
+      background: #e94560;
+    }
+
+    .menu-button.primary:hover {
+      background: #ff5575;
+    }
+
+    /* Main Content Area */
+    #main-content {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 60px 1fr 280px;
+      overflow: hidden;
+    }
+
+    /* Tool Bar (Left) */
+    #tool-bar {
+      grid-column: 1;
+      background: #1e1e2e;
+      border-right: 1px solid #444;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 5px;
+      gap: 5px;
+    }
+
+    .tool-button {
+      width: 50px;
+      height: 50px;
+      background: #2a2a3e;
+      border: 2px solid transparent;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      transition: all 0.2s;
+    }
+
+    .tool-button:hover {
+      background: #3a3a4e;
+      border-color: #555;
+    }
+
+    .tool-button.active {
+      background: #0f3460;
+      border-color: #e94560;
+    }
+
+    .tool-button[data-tooltip]:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      left: 65px;
+      background: #1e1e2e;
+      padding: 5px 10px;
+      border-radius: 3px;
+      font-size: 12px;
+      white-space: nowrap;
+      z-index: 1000;
+    }
+
+    /* Viewport (Center) */
+    #viewport-container {
+      grid-column: 2;
+      position: relative;
+      background: #16213e;
+      overflow: hidden;
+    }
+
+    #editor-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #viewport-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      color: #fff;
+      font-size: 12px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 8px;
+      border-radius: 5px;
+      font-family: monospace;
+      pointer-events: none;
+    }
+
+    /* Properties Panel (Right) */
+    #properties-panel {
+      grid-column: 3;
+      background: #1e1e2e;
+      border-left: 1px solid #444;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    #properties-content {
+      padding: 15px;
+    }
+
+    .property-section {
+      margin-bottom: 20px;
+    }
+
+    .property-section-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #e94560;
+      margin-bottom: 10px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #444;
+    }
+
+    .property-row {
+      margin-bottom: 12px;
+    }
+
+    .property-label {
+      font-size: 12px;
+      color: #aaa;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .property-input {
+      width: 100%;
+      padding: 6px 8px;
+      background: #2a2a3e;
+      border: 1px solid #444;
+      border-radius: 3px;
+      color: #e0e0e0;
+      font-size: 13px;
+    }
+
+    .property-input:focus {
+      outline: none;
+      border-color: #e94560;
+    }
+
+    .property-button {
+      width: 100%;
+      padding: 8px;
+      background: #0f3460;
+      border: none;
+      border-radius: 3px;
+      color: white;
+      cursor: pointer;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    .property-button:hover {
+      background: #16527a;
+    }
+
+    .property-button.danger {
+      background: #8b3a3a;
+    }
+
+    .property-button.danger:hover {
+      background: #a64444;
+    }
+
+    /* Status Bar */
+    #status-bar {
+      background: #1e1e2e;
+      border-top: 1px solid #444;
+      padding: 5px 15px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      height: 30px;
+    }
+
+    #status-bar span {
+      color: #aaa;
+    }
+
+    #status-bar .status-item {
+      display: flex;
+      gap: 5px;
+    }
+
+    /* Loading Screen */
+    #loading-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      z-index: 1000;
+    }
+
+    #loading-screen h1 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      color: #e94560;
+    }
+
+    #loading-bar-container {
+      width: 300px;
+      height: 10px;
+      background: #16213e;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    #loading-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #e94560, #0f3460);
+      transition: width 0.3s ease;
+    }
+
+    #loading-text {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #aaa;
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #2a2a3e;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #444;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+
+    /* Hide properties panel content when nothing selected */
+    #properties-content.empty::before {
+      content: 'No selection';
+      color: #666;
+      font-size: 14px;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="editor-container">
+    <!-- Menu Bar -->
+    <div id="menu-bar">
+      <div class="menu-item" data-menu="file">File</div>
+      <div class="menu-item" data-menu="edit">Edit</div>
+      <div class="menu-item" data-menu="view">View</div>
+      <div class="menu-item" data-menu="tools">Tools</div>
+
+      <div class="menu-separator"></div>
+
+      <button class="menu-button" id="btn-save">Save</button>
+      <button class="menu-button primary" id="btn-export">Export</button>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content">
+      <!-- Tool Bar -->
+      <div id="tool-bar">
+        <div class="tool-button active" data-tool="select" data-tooltip="Select (V)">
+          <span>☝️</span>
+        </div>
+        <div class="tool-button" data-tool="landmark" data-tooltip="Landmark (L)">
+          <span>📍</span>
+        </div>
+        <div class="tool-button" data-tool="terrain-brush" data-tooltip="Terrain Brush (B)">
+          <span>⛰️</span>
+        </div>
+        <div class="tool-button" data-tool="terrain-smooth" data-tooltip="Smooth (S)">
+          <span>🌊</span>
+        </div>
+        <div class="tool-button" data-tool="terrain-flatten" data-tooltip="Flatten (F)">
+          <span>📏</span>
+        </div>
+        <div class="tool-button" data-tool="river" data-tooltip="River (R)">
+          <span>💧</span>
+        </div>
+        <div class="tool-button" data-tool="water-body" data-tooltip="Lake/Sea (W)">
+          <span>🏞️</span>
+        </div>
+        <div class="tool-button" data-tool="biome-paint" data-tooltip="Biome Paint (P)">
+          <span>🎨</span>
+        </div>
+      </div>
+
+      <!-- Viewport -->
+      <div id="viewport-container">
+        <canvas id="editor-canvas"></canvas>
+
+        <div id="viewport-overlay">
+          <div>FPS: <span id="fps">0</span></div>
+          <div>Camera: <span id="camera-pos">0, 0, 0</span></div>
+          <div>Tool: <span id="current-tool">Select</span></div>
+        </div>
+      </div>
+
+      <!-- Properties Panel -->
+      <div id="properties-panel">
+        <div id="properties-content" class="empty">
+          <!-- Dynamic content will be inserted here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div id="status-bar">
+      <span id="status-message">Ready</span>
+      <div class="menu-separator"></div>
+      <div class="status-item">
+        <span>Objects:</span>
+        <span id="object-count">0</span>
+      </div>
+      <div class="status-item">
+        <span>Vertices:</span>
+        <span id="vertex-count">0</span>
+      </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+      <h1>Map Editor</h1>
+      <div id="loading-bar-container">
+        <div id="loading-bar"></div>
+      </div>
+      <div id="loading-text">Loading...</div>
+    </div>
+  </div>
+
+  <!-- Import Map for ES Modules -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <!-- Main Editor Entry Point -->
+  <script type="module">
+    import { EditorMain } from './src/editor/EditorMain.js';
+
+    // Initialize editor when DOM is ready
+    window.addEventListener('DOMContentLoaded', () => {
+      const editor = new EditorMain();
+      window.editor = editor; // For debugging
+    });
+  </script>
+</body>
+
+</html>

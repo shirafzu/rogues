@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+  <meta charset="utf-8" />
+  <title>ROGUES Prototype</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      touch-action: none;
+      /* スクロールやダブルタップズームを防ぐ */
+      overflow: hidden;
+    }
+
+    #game-container {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="game-container"></div>
+
+  <!-- Phaser を CDN から読み込み -->
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.js"></script>
+
+  <!-- Utilities & Core (リファクタリング: 共通ロジック) -->
+  <script src="js/utils/ValidationUtils.js"></script>
+  <script src="js/utils/DirectionUtils.js"></script>
+  <script src="js/core/BaseActionController.js"></script>
+
+  <!-- Effects (リファクタリング: 再利用可能なエフェクトシステム) -->
+  <script src="js/effects/BaseEffect.js"></script>
+  <script src="js/effects/HealEffect.js"></script>
+  <script src="js/effects/SpawnEffect.js"></script>
+  <script src="js/effects/ProjectileEffect.js"></script>
+
+  <!-- Character Controllers -->
+  <!-- Movement Controllers -->
+  <script src="js/actions/movement/MovementController.js"></script>
+  <script src="js/actions/movement/BasicMovementController.js"></script>
+  <script src="js/actions/movement/AcceleratingMovementController.js"></script>
+  <script src="js/actions/movement/HoppingMovementController.js"></script>
+  <script src="js/actions/movement/SeekMovementController.js"></script>
+
+  <!-- Dodge Controllers -->
+  <script src="js/actions/dodge/DodgeController.js"></script>
+  <script src="js/actions/dodge/DashDodgeController.js"></script>
+  <script src="js/actions/dodge/AcceleratingDodgeController.js"></script>
+  <script src="js/actions/dodge/ChainImpactDodgeController.js"></script>
+  <script src="js/actions/dodge/HookGrappleDodgeController.js"></script>
+  <script src="js/actions/dodge/BlinkDodgeController.js"></script>
+
+  <!-- Attack Controllers -->
+  <script src="js/actions/attack/AttackController.js"></script>
+  <script src="js/actions/attack/MeleeAoEAttackController.js"></script>
+  <script src="js/actions/attack/AlternatingSlashAttackController.js"></script>
+  <script src="js/actions/attack/ProjectileAttackController.js"></script>
+  <script src="js/actions/attack/MultiHitAttackController.js"></script>
+  <script src="js/actions/attack/RisingSlashAttackController.js"></script>
+  <script src="js/actions/attack/LinePierceAttackController.js"></script>
+  <script src="js/actions/attack/HookSlamAttackController.js"></script>
+  <script src="js/actions/attack/HookShotAttackController.js"></script>
+
+  <!-- Long Distance Controllers -->
+  <script src="js/actions/longdistance/LongDistanceController.js"></script>
+  <script src="js/actions/longdistance/SteadyLongDistanceController.js"></script>
+  <script src="js/actions/longdistance/AcceleratingLongDistanceController.js"></script>
+  <script src="js/character/AIController.js"></script>
+  <script src="js/abilities/BaseAbility.js"></script>
+  <script src="js/abilities/AbilityWrappers.js"></script>
+  <script src="js/character/ComboManager.js"></script>
+  <script src="js/character/CharacterPresets.js"></script>
+  <script src="js/character/CharacterOptions.js"></script>
+  <script src="js/systems/RaceDefinitions.js"></script>
+  <script src="js/systems/EnemyDefinitions.js"></script>
+  <script src="js/systems/ScentManager.js"></script>
+  <script src="js/systems/SurvivalSystem.js"></script>
+  <!-- Item Action Controllers -->
+  <script src="js/actions/item/ItemActionController.js"></script>
+  <script src="js/actions/item/HealingItemController.js"></script>
+  <script src="js/actions/item/PlaceableItemController.js"></script>
+  <script src="js/actions/item/ThrowingItemController.js"></script>
+  <script src="js/actions/item/ElementBuffItemController.js"></script>
+  <script src="js/systems/EntityManager.js"></script>
+  <script src="js/systems/InventorySystem.js"></script>
+  <script src="js/systems/ItemActionFactory.js"></script>
+  <script src="js/character/CharacterController.js"></script>
+  <script src="js/character/CharacterFactory.js"></script>
+  <script src="js/systems/HouseDefinitions.js"></script>
+  <script src="js/utils/SimplexNoise.js"></script>
+  <script src="js/systems/BiomeGenerator.js"></script>
+  <script src="js/systems/ObjectDefinitions.js"></script>
+  <script src="js/systems/PrefabLibrary.js"></script>
+  <script src="js/systems/SpriteFactory.js"></script>
+  <script src="js/systems/EnvironmentSystem.js"></script>
+  <script src="js/systems/HotspotMapGenerator.js"></script>
+  <script src="js/systems/ChunkManager.js"></script>
+  <script src="js/systems/NavigationManager.js"></script>
+  <script src="js/systems/WorldManager.js"></script>
+  <!-- Element System (属性システム) -->
+  <!-- Core -->
+  <script src="js/systems/elements/core/MaterialResistance.js"></script>
+  <script src="js/systems/elements/core/ElementAccumulationSystem.js"></script>
+  <script src="js/systems/elements/core/ElementSystem.js"></script>
+  <!-- Definitions (蓄積属性) -->
+  <script src="js/systems/elements/definitions/fire.js"></script>
+  <script src="js/systems/elements/definitions/water.js"></script>
+  <script src="js/systems/elements/definitions/electric.js"></script>
+  <script src="js/systems/elements/definitions/cold.js"></script>
+  <script src="js/systems/elements/definitions/oil.js"></script>
+  <script src="js/systems/elements/definitions/acid.js"></script>
+  <script src="js/systems/elements/definitions/poison.js"></script>
+  <script src="js/systems/elements/definitions/magnetism.js"></script>
+  <script src="js/systems/elements/definitions/time.js"></script>
+  <!-- Definitions (非蓄積属性) -->
+  <script src="js/systems/elements/definitions/other.js"></script>
+  <!-- Definitions Index (集約) -->
+  <script src="js/systems/elements/definitions/index.js"></script>
+  <!-- Interactions -->
+  <script src="js/systems/elements/interactions/ElementInteractions.js"></script>
+  <script src="js/systems/CombatSystem.js"></script>
+  <script src="js/systems/SpawnManager.js"></script>
+  <script src="js/systems/ResourceManager.js"></script>
+  <script src="js/systems/MinimapManager.js"></script>
+  <script src="js/systems/TerrainDebugUI.js"></script>
+  <script src="js/systems/CameraManager.js"></script>
+  <script src="js/systems/EffectManager.js"></script>
+  <script src="js/systems/UIManager.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>
